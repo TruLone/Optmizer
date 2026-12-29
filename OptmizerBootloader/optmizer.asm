@@ -1,7 +1,8 @@
 bits 16						; 16-bit code
 org 0x7c00					; at sector 0
 
-;section .text
+
+
 start:
 	xor ax, ax				; ax = 0
 	mov ds, ax				; data segment = 0
@@ -64,18 +65,6 @@ skip_color_reset:
 	mov bx, di_start		; loop step size back to beginning
 	
 clear_screen:
-	;commenting this entire thing out causes new iterations to layer on top of existing ones which is cool
-
- 	;push ax				; save current character/color
-	;push cx				; save counter
-	;xor di, di				; start at 0
-	;mov cx, 2000			; 2000 cells
-	;mov ax, 0x0720			; space character (0x20) with standard grey attribute (0x07)
-	;rep stosw				; fill screen with spaces
-	;pop cx					; restore counter
-	;pop ax					; restore character/color
-	;xor di, di				; reset di to 0 for the next generation
-	
 	jmp char_loop			; continue printing
 
 ; if the spacing isn't a multiple of 2 it produces weird artifacts which is interesting!
